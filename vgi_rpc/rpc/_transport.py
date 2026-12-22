@@ -1676,6 +1676,10 @@ def serve_named_pipe(
                     win32file.CloseHandle(handle)
                     if semaphore is not None:
                         semaphore.release()
+                    # ERROR_NO_DATA: that client has already gone too, as a launcher's
+                    # liveness probe does. Keep serving, unless it was the idle timer's.
+                    if exc.winerror == winerror.ERROR_NO_DATA and not shutdown_requested:
+                        continue
                     break
             with state_lock:
                 if shutdown_requested:
